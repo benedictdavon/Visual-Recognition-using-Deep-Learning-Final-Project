@@ -568,7 +568,21 @@ python tools/train_r0_fold.py \
   --no-val
 ```
 
-Configurable Mask R-CNN / Cascade Mask R-CNN experiment:
+Training experiments are documented in more detail in `docs/EXPERIMENTS.md`.
+
+## Additional Mask R-CNN Training Attempts
+
+In addition to the final inference pipeline, we also implemented two levels of
+Swin-S Mask R-CNN training experiments. These experiments were intended to
+explore whether an additional mask-based ensemble member could improve the final
+submission.
+
+### Exp03: Configurable Swin-S Mask R-CNN Experiment
+
+`tools/train_maskrcnn_experiment.py` is a flexible experimental launcher that
+can switch between ResNet-based and Swin-S-based Mask R-CNN models.
+
+For example, using:
 
 ```bash
 python tools/train_maskrcnn_experiment.py \
@@ -588,12 +602,63 @@ python tools/train_maskrcnn_experiment.py \
   --amp
 ```
 
-The configurable Mask R-CNN script supports ResNet-50/101 and Swin-S backbones.
-There is no separate Swin-X backbone currently implemented in this repository;
-the Mask R-CNN family used by `configs/m0.py`, `m0i`, `m1i`, and the faithful
-Exp04 recipe is Swin-S.
+builds a Swin-S Mask R-CNN experiment initialized from a COCO-pretrained Swin-S
+Mask R-CNN checkpoint.
 
-Faithful `m0.py` Swin-S MultiEMA mask-oriented experiment:
+However, this experiment is intentionally simplified compared with the original
+`m0.py` / `m1i` Mask R-CNN family:
+
+- It does not use the `MultiEMADetector` wrapper.
+- It does not maintain multiple EMA models.
+- It uses a normal validation loop instead of `MultiEMAValLoop`.
+- It uses a generic configurable training pipeline.
+- It directly resizes images to the selected image size, such as `1024` or
+  `1440`.
+- It uses simplified augmentations such as random flipping and
+  rotate-scale-crop.
+- It does not exactly preserve the original `m0.py` augmentation recipe.
+- It was designed for controlled experimentation and local 8GB GPU
+  practicality.
+
+Therefore, Exp03 is useful as a configurable experimental scaffold, but it
+should not be described as the closest reproduction of the original `m1i`
+checkpoint.
+
+### Exp04: m0-Recipe Swin-S MultiEMA Mask R-CNN
+
+`tools/train_m0_recipe_ema.py` is the closer reproduction-oriented
+implementation. It starts from `configs/m0.py`, which follows the Swin-S
+Mask R-CNN family used by the original solution.
+
+This recipe includes:
+
+- Swin Transformer backbone.
+- `embed_dims=96`.
+- `depths=[2, 2, 18, 2]`.
+- `num_heads=[3, 6, 12, 24]`.
+- FPN input channels `[96, 192, 384, 768]`.
+- COCO-pretrained Swin-S Mask R-CNN initialization.
+- `MultiEMADetector`.
+- EMA momentums `[0.001, 0.0005, 0.00025]`.
+- `MultiEMAHook`.
+- `MultiEMAValLoop`.
+- Original-style `m0.py` augmentations.
+- Dataset1:dataset2 sampling ratio of `3:5`.
+
+The main differences from the original recipe are practical adaptations for
+local hardware:
+
+- Supports `batch_size=1` for 8GB GPUs.
+- Adds gradient accumulation through `--accumulative-counts`.
+- Uses `SourceRatioConcatSampler` when the batch size is too small for
+  `GroupMultiSourceSampler`.
+- Patches validation/inference settings to `score_thr=0.001` and
+  `max_per_img=300` to match the final inference comparison setup.
+- Adds progress bar support.
+- Adds optional speed/memory flags such as `--no-backbone-checkpointing`,
+  `--pin-memory`, and `--cudnn-benchmark`.
+
+Example command:
 
 ```bash
 python tools/train_m0_recipe_ema.py \
@@ -609,7 +674,15 @@ python tools/train_m0_recipe_ema.py \
   --amp
 ```
 
-Training experiments are documented in more detail in `docs/EXPERIMENTS.md`.
+In short:
+
+| Experiment | Purpose | Fidelity to original `m0/m1` family |
+| --- | --- | --- |
+| Exp03 Swin-S Mask R-CNN | Flexible configurable experiment | Lower |
+| Exp04 m0 Swin-S MultiEMA | Closer reproduction of original m0-style recipe | Higher |
+
+At the current stage, this repository implements a Swin-S Mask R-CNN training
+path, but it does not include a Swin-X Mask R-CNN implementation.
 
 ## Results
 
