@@ -740,10 +740,11 @@ What was not fully reproduced:
 
 Team members:
 
-- [Name / Student ID]
-- [Name / Student ID]
-- [Name / Student ID]
-- [Name / Student ID]
+- 周恭麟 314561002
+- 313552026
+- 313551003
+- 楊詠翔 109550026
+
 
 ## References
 
