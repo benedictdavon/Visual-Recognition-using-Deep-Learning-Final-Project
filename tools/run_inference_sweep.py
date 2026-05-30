@@ -33,15 +33,23 @@ from src.ensemble.wbf import apply_wbf
 from src.inference.predictions import (
     decode_mask_at,
     load_predictions,
+    normalize_instances,
+    normalize_result,
     result_id,
+    result_image_shape,
     results_have_masks,
     to_numpy,
     to_tensor,
+    validate_prediction_alignment,
 )
 from src.submission.formatter import (
     VESSEL_LABEL,
+    assert_submission_columns,
+    count_submission_instances,
+    encode_binary_mask,
     make_submission,
     maybe_dilate_mask,
+    parse_submission_scores,
     summarize_submission,
     validate_submission,
 )

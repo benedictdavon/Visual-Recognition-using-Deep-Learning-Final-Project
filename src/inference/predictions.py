@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import mmcv
 import mmengine
 import numpy as np
 import torch
@@ -106,6 +105,8 @@ def result_image_shape(result):
     img_path = result.get("img_path")
     if not img_path:
         raise ValueError("Could not infer image shape without img_path.")
+    import mmcv
+
     img = mmcv.imread(img_path)
     if img is None:
         raise ValueError(f"Could not read image: {img_path}")
