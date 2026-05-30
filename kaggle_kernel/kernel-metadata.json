@@ -1,0 +1,18 @@
+{
+  "id": "davonmartono/hubmap-submission-sweep",
+  "title": "HuBMAP Submission Sweep",
+  "code_file": "hubmap_submission_sweep.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "davonmartono/hubmap-final-project-assets",
+    "davonmartono/hubmap-offline-wheels"
+  ],
+  "competition_sources": [
+    "hubmap-hacking-the-human-vasculature"
+  ],
+  "kernel_sources": []
+}
