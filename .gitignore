@@ -8,8 +8,10 @@ kaggle_assets/
 kaggle_assets_upload/
 kaggle_wheels_upload/
 wheels/
+.codex
 .codex/
 *.zip
+*.pdf
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
