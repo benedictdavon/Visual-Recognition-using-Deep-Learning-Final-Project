@@ -31,6 +31,9 @@ purposes. All credit for the original competition-winning solution design
 belongs to the original author(s). Our work focuses on understanding,
 organizing, reproducing, and experimentally analyzing the inference pipeline.
 
+Please also refer to the original repository license. This adapted repository
+should preserve the original license notice where applicable.
+
 ## Task Overview
 
 The HuBMAP - Hacking the Human Vasculature competition asks participants to
@@ -47,6 +50,15 @@ detect and segment blood vessel instances in human kidney histology images.
 This makes the task more difficult than semantic segmentation alone: a correct
 submission must identify individual object instances and encode each predicted
 mask separately.
+
+### Evaluation Metric
+
+The Kaggle leaderboard evaluates the submitted instance masks using an
+IoU-based segmentation metric with an IoU threshold of `0.6`. This means the
+final score is sensitive not only to detecting vessels, but also to accurately
+separating nearby instances and preserving mask boundaries. This is one reason
+post-processing choices such as WBF thresholding and dilation can strongly
+affect the result.
 
 ## Method Overview
 
@@ -556,7 +568,32 @@ python tools/train_r0_fold.py \
   --no-val
 ```
 
-Mask-oriented experiment:
+Configurable Mask R-CNN / Cascade Mask R-CNN experiment:
+
+```bash
+python tools/train_maskrcnn_experiment.py \
+  --model-type mask_rcnn \
+  --backbone-type swin_s \
+  --pretrained strongest \
+  --image-size 1440 \
+  --fold 0 \
+  --seed 3407 \
+  --data-root data \
+  --work-dir work_dirs/exp03_swin_s_1440_fold0_seed3407_pretrained \
+  --batch-size 1 \
+  --num-workers 2 \
+  --max-iters 40000 \
+  --val-interval 5000 \
+  --save-interval 5000 \
+  --amp
+```
+
+The configurable Mask R-CNN script supports ResNet-50/101 and Swin-S backbones.
+There is no separate Swin-X backbone currently implemented in this repository;
+the Mask R-CNN family used by `configs/m0.py`, `m0i`, `m1i`, and the faithful
+Exp04 recipe is Swin-S.
+
+Faithful `m0.py` Swin-S MultiEMA mask-oriented experiment:
 
 ```bash
 python tools/train_m0_recipe_ema.py \
