@@ -1,5 +1,7 @@
 # HuBMAP - Hacking the Human Vasculature: Instance Segmentation Final Project
 
+> Canonical portfolio entry point: [NYCU Visual Recognition using Deep Learning 2026](https://github.com/benedictdavon/nycu-visual-recognition-using-deep-learning-2026/tree/master/final-hubmap-instance-segmentation). This repository is the historical standalone project snapshot.
+
 This repository contains a Visual Recognition Using Deep Learning final project
 on instance segmentation of microvascular structures in human kidney histology
 images. The project focuses on reproducing, organizing, and analyzing a strong
@@ -740,10 +742,10 @@ What was not fully reproduced:
 
 Team members:
 
-- 周恭麟 314561002
-- 陳冠瑄 313552026
-- 馬停偉 313551003
-- 楊詠翔 109550026
+- 周恭麟
+- 陳冠瑄
+- 馬停偉
+- 楊詠翔
 
 
 ## References
